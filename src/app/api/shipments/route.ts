@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes, createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
@@ -399,6 +398,7 @@ export async function POST(request: NextRequest) {
         trackingNumber: shipment.trackingNumber,
         serviceName: shipment.serviceName,
         estimatedDelivery: shipment.estimatedDelivery!,
+        shippingPrice: shipment.shippingPrice.toString(),
       });
 
       if (emailResult.error) {
