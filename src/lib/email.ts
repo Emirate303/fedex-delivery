@@ -275,6 +275,173 @@ function emailLayout(content: string): string {
 
 // 1. Shipment status notification
 
+// Shipment progress tracker for status notification emails
+
+function getShipmentProgress(status: string): string {
+  const stages = [
+    "Shipment Received",
+    "Picked Up",
+    "In Transit",
+    "At Facility",
+    "Out for Delivery",
+    "Delivered",
+  ];
+
+  const normalizedStatus = status
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
+
+  const statusMap: Record<string, number> = {
+    PENDING: 0,
+    CONFIRMED: 0,
+    PICKED_UP: 1,
+    IN_TRANSIT: 2,
+    AT_FACILITY: 3,
+    OUT_FOR_DELIVERY: 4,
+    DELIVERED: 5,
+  };
+
+  if (normalizedStatus === "EXCEPTION") {
+    return `
+      <table role="presentation" width="100%" cellspacing="0"
+        cellpadding="0" border="0"
+        style="margin:24px 0;background:#fff7ed;border:1px solid #fed7aa;">
+        <tr>
+          <td style="padding:16px;">
+            <p style="margin:0 0 6px;font-size:14px;font-weight:bold;color:#c2410c;">
+              Shipment Exception
+            </p>
+            <p style="margin:0;font-size:13px;line-height:1.6;color:#7c2d12;">
+              An exception has been recorded for this shipment.
+              Please check the tracking page for further information.
+            </p>
+          </td>
+        </tr>
+      </table>
+    `;
+  }
+
+  if (normalizedStatus === "CANCELLED") {
+    return `
+      <table role="presentation" width="100%" cellspacing="0"
+        cellpadding="0" border="0"
+        style="margin:24px 0;background:#fef2f2;border:1px solid #fecaca;">
+        <tr>
+          <td style="padding:16px;">
+            <p style="margin:0 0 6px;font-size:14px;font-weight:bold;color:#b91c1c;">
+              Shipment Cancelled
+            </p>
+            <p style="margin:0;font-size:13px;line-height:1.6;color:#7f1d1d;">
+              This shipment record has been marked as cancelled.
+            </p>
+          </td>
+        </tr>
+      </table>
+    `;
+  }
+
+  const currentStage = statusMap[normalizedStatus] ?? 0;
+
+  const stageCells = stages.map((stage, index) => {
+    const completed = index < currentStage;
+    const current = index === currentStage;
+
+    const background = completed
+      ? "#16834a"
+      : current
+        ? "#f59e0b"
+        : "#e5e7eb";
+
+    const numberColor = completed || current ? "#ffffff" : "#6b7280";
+
+    const labelColor = completed || current ? "#263b80" : "#9ca3af";
+
+    const icon = completed ? "&#10003;" : String(index + 1);
+
+    return `
+      <td width="16.66%" align="center" valign="top"
+        style="padding:0 2px;">
+        <table role="presentation" cellspacing="0" cellpadding="0"
+          border="0" align="center">
+          <tr>
+            <td align="center" valign="middle"
+              width="28" height="28"
+              style="
+                width:28px;
+                height:28px;
+                border-radius:50%;
+                background-color:${background};
+                color:${numberColor};
+                font-size:13px;
+                font-weight:bold;
+                text-align:center;
+                line-height:28px;
+              ">
+              ${icon}
+            </td>
+          </tr>
+        </table>
+
+        <p style="
+          margin:9px 0 0;
+          font-size:10px;
+          line-height:1.3;
+          font-weight:${completed || current ? "bold" : "normal"};
+          color:${labelColor};
+          text-align:center;
+        ">
+          ${stage}
+        </p>
+      </td>
+    `;
+  }).join("");
+
+  return `
+    <table role="presentation" width="100%" cellspacing="0"
+      cellpadding="0" border="0"
+      style="
+        margin:24px 0;
+        padding:18px 8px;
+        background:#f8f9fb;
+        border:1px solid #e5e7eb;
+      ">
+      <tr>
+        <td style="padding:0 8px 18px;">
+          <p style="
+            margin:0;
+            font-size:16px;
+            font-weight:bold;
+            color:#263b80;
+          ">
+            Shipment Progress
+          </p>
+        </td>
+      </tr>
+
+      <tr>
+        ${stageCells}
+      </tr>
+
+      <tr>
+        <td colspan="6" style="padding:16px 8px 0;">
+          <p style="
+            margin:0;
+            font-size:11px;
+            color:#777777;
+            text-align:center;
+          ">
+            Current stage: ${escapeHtml(
+              stages[currentStage]
+            )}
+          </p>
+        </td>
+      </tr>
+    </table>
+  `;
+}
+
+// 1. Shipment status notification
+
 export async function sendShipmentStatusEmail({
   recipientEmail,
   recipientName,
@@ -295,6 +462,8 @@ export async function sendShipmentStatusEmail({
   const safeStatus = escapeHtml(status);
   const safeDescription = escapeHtml(description);
   const safeLocation = escapeHtml(location);
+
+  const progressSection = getShipmentProgress(status);
 
   const html = emailLayout(`
     <p style="margin:0 0 18px;font-size:15px;">
@@ -378,6 +547,8 @@ export async function sendShipmentStatusEmail({
       </tr>
     </table>
 
+    ${progressSection}
+
     <p style="font-size:14px;line-height:1.6;color:#555555;">
       Visit the tracking page to view the latest information
       associated with this shipment.
@@ -393,6 +564,9 @@ Tracking Number: ${trackingNumber}
 Current Status: ${status}
 Location: ${location}
 Update Details: ${description}
+
+Shipment Progress:
+${status}
 
 Open shipment tracking:
 ${TRACKING_PAGE_URL}
