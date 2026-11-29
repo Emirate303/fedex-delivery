@@ -164,7 +164,7 @@ function emailLayout(content: string): string {
                   width:100%;
                   max-width:600px;
                   background-color:#ffffff;
-                  border:1px solid #90319b;
+                  border:1px solid #eeecec;
                 "
               >
 
@@ -241,7 +241,7 @@ function emailLayout(content: string): string {
                   <td style="
                     padding:20px 28px;
                     background-color:#f8f9fb;
-                    border-top:1px solid #b337b3;
+                    border-top:1px solid #e4d8e4;
                   ">
                     <p style="
                       margin:0;
@@ -321,7 +321,7 @@ export async function sendShipmentStatusEmail({
       style="
         margin-top:20px;
         background:#f8f9fb;
-        border:1px solid #a84098;
+        border:1px solid #eae3e9;
       "
     >
       <tr>
@@ -460,7 +460,7 @@ export async function sendShipmentCreatedEmail({
       style="
         margin-top:20px;
         background:#f8f9fb;
-        border:1px solid #9f3984;
+        border:1px solid #e4dde2;
       "
     >
       <tr>
@@ -598,7 +598,7 @@ export async function sendSenderShipmentConfirmationEmail({
       style="
         margin-top:20px;
         background:#f8f9fb;
-        border:1px solid #9d1983;
+        border:1px solid #efecee;
       "
     >
       <tr>
