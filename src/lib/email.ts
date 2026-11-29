@@ -164,7 +164,7 @@ function emailLayout(content: string): string {
                   width:100%;
                   max-width:600px;
                   background-color:#ffffff;
-                  border:1px solid #e5e7eb;
+                  border:1px solid #90319b;
                 "
               >
 
@@ -241,7 +241,7 @@ function emailLayout(content: string): string {
                   <td style="
                     padding:20px 28px;
                     background-color:#f8f9fb;
-                    border-top:1px solid #e5e7eb;
+                    border-top:1px solid #b337b3;
                   ">
                     <p style="
                       margin:0 0 9px;
@@ -332,7 +332,7 @@ export async function sendShipmentStatusEmail({
       style="
         margin-top:20px;
         background:#f8f9fb;
-        border:1px solid #e5e7eb;
+        border:1px solid #a84098;
       "
     >
       <tr>
@@ -473,7 +473,7 @@ export async function sendShipmentCreatedEmail({
       style="
         margin-top:20px;
         background:#f8f9fb;
-        border:1px solid #e5e7eb;
+        border:1px solid #9f3984;
       "
     >
       <tr>
@@ -613,7 +613,7 @@ export async function sendSenderShipmentConfirmationEmail({
       style="
         margin-top:20px;
         background:#f8f9fb;
-        border:1px solid #e5e7eb;
+        border:1px solid #9d1983;
       "
     >
       <tr>
@@ -668,11 +668,6 @@ export async function sendSenderShipmentConfirmationEmail({
       </tr>
     </table>
 
-    <p style="font-size:13px;line-height:1.6;color:#666666;">
-      The estimated delivery date is an application estimate.
-      This confirmation records activity within the platform
-      and does not itself confirm physical carrier collection.
-    </p>
 
     <p style="font-size:14px;line-height:1.6;color:#555555;">
       Thank you for using FedEx Delivery.
@@ -693,7 +688,6 @@ Estimated Delivery: ${deliveryDate}
 Open shipment tracking:
 ${TRACKING_PAGE_URL}
 
-This confirmation records activity within the independent FedEx Delivery platform. It is not affiliated with or endorsed by FedEx Corporation and does not itself confirm physical carrier collection.
 
 Thank you for using FedEx Delivery.
   `.trim();
